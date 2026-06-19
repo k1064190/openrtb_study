@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenRTB 학습 자료 · 인터랙티브 시각 가이드</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --ink: #e2e8f0;
+    --muted: #94a3b8; --line: #334155; --accent: #38bdf8; --accent2: #a78bfa;
+    --buy: #60a5fa; --sell: #34d399; --warn: #fbbf24; --danger: #f87171;
+    --l1: #34d399; --l2: #60a5fa; --l3: #a78bfa;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.7; font-size: 15.5px;
+  }
+  code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace; font-size: .88em; }
+  code { background: #0b1120; color: #7dd3fc; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---- Top bar ---- */
+  header {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+    background: rgba(15,23,42,.86); border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: 1100px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: .2px; }
+  .brand span { color: var(--accent); }
+  .filters { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+    padding: 6px 13px; border-radius: 999px; cursor: pointer; font-size: .82rem; font-weight: 600;
+    transition: all .15s;
+  }
+  .filters button:hover { color: var(--ink); border-color: var(--accent); }
+  .filters button.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+
+  /* ---- Layout ---- */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  .hero { text-align: center; padding: 30px 10px 14px; }
+  .hero h1 { font-size: 2rem; margin: 0 0 8px; }
+  .hero p { color: var(--muted); max-width: 680px; margin: 6px auto; }
+  .tagline { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .tagline .pill { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { margin: 30px 0; scroll-margin-top: 84px; }
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .sec-head h2 { font-size: 1.32rem; margin: 0; }
+  .lvl-tag { font-size: .68rem; font-weight: 800; padding: 3px 9px; border-radius: 6px; letter-spacing: .3px; white-space: nowrap; }
+  .t1 { background: rgba(52,211,153,.16); color: var(--l1); border: 1px solid rgba(52,211,153,.4); }
+  .t2 { background: rgba(96,165,250,.16); color: var(--l2); border: 1px solid rgba(96,165,250,.4); }
+  .t3 { background: rgba(167,139,250,.16); color: var(--l3); border: 1px solid rgba(167,139,250,.4); }
+  .sub { color: var(--muted); font-size: .92rem; margin: -4px 0 14px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 14px 0; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 760px) { .g2, .g3 { grid-template-columns: 1fr; } .filters { width: 100%; } }
+
+  .mini { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .mini h4 { margin: 0 0 4px; font-size: .98rem; }
+  .mini p { margin: 0; color: var(--muted); font-size: .86rem; }
+  .badge { display: inline-block; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; margin-bottom: 6px; }
+  .b-buy { background: rgba(96,165,250,.18); color: var(--buy); }
+  .b-sell { background: rgba(52,211,153,.18); color: var(--sell); }
+  .b-neutral { background: rgba(251,191,36,.18); color: var(--warn); }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--accent); font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .3px; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; overflow: hidden; }
+  details summary { cursor: pointer; padding: 11px 15px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .body { padding: 0 15px 14px; }
+
+  .mermaid { background: #0b1120; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; text-align: center; overflow-x: auto; }
+
+  .note { border-left: 3px solid var(--warn); background: rgba(251,191,36,.08); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: .9rem; }
+  .note b { color: var(--warn); }
+
+  .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .flow .step { flex: 1; min-width: 150px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; position: relative; }
+  .flow .step .n { font-weight: 800; color: var(--accent); font-size: .8rem; }
+  .flow .step h4 { margin: 3px 0 4px; font-size: .92rem; }
+  .flow .step p { margin: 0; color: var(--muted); font-size: .8rem; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tabs button { background: var(--panel2); border: 1px solid var(--line); color: var(--muted); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .85rem; }
+  .tabs button.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+  .tabpane { display: none; } .tabpane.active { display: block; }
+
+  /* glossary search */
+  .search { width: 100%; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-size: .95rem; margin-bottom: 8px; }
+  .search:focus { outline: none; border-color: var(--accent); }
+
+  /* timeline */
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+  .tl .ev { position: relative; margin: 0 0 14px; }
+  .tl .ev::before { content: ""; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+  .tl .ev .ver { font-weight: 800; color: var(--accent); }
+  .tl .ev .yr { color: var(--muted); font-size: .8rem; }
+
+  footer { max-width: 1100px; margin: 0 auto; padding: 26px 20px 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+  footer a { color: var(--accent2); }
+  .hidden { display: none !important; }
+  .kbd { font-size: .72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Open<span>RTB</span> 학습 가이드</div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="active">전체</button>
+      <button data-f="1">L1 입문</button>
+      <button data-f="2">L2 실무</button>
+      <button data-f="3">L3 심화</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>OpenRTB 인터랙티브 시각 가이드</h1>
+    <p>프로그래매틱 광고의 실시간 입찰 표준을 입문 → 실무 → 심화로 한눈에. 상단 버튼으로 난이도를 필터링하세요.</p>
+    <div class="tagline">
+      <span class="pill">기준 버전 · OpenRTB 2.6</span>
+      <span class="pill">출처 · IAB Tech Lab 원문 대조</span>
+      <span class="pill">한국어 + 영문 스펙 병기</span>
+    </div>
+    <p class="sub" style="margin-top:14px">상세 본문은 함께 제공되는 <code>material/level-*/*.md</code> 문서를 참고하세요.</p>
+  </div>
+
+  <!-- ============ L1: 한 문장 정의 ============ -->
+  <section data-level="1">
+    <div class="sec-head"><span class="lvl-tag t1">L1 입문</span><h2>OpenRTB 한 문장 정의</h2></div>
+    <div class="card">
+      <p style="font-size:1.05rem"><b>OpenRTB</b>는 "온라인 광고 한 칸(impression)을 <b>실시간 경매</b>로 사고팔 때,
+      사는 쪽(DSP)과 파는 쪽(SSP/Exchange)이 주고받는 <b>메시지의 표준 규격</b>"입니다.
+      제품이 아니라 <b>JSON 메시지 포맷 + 규칙</b>을 적은 스펙입니다.</p>
+      <div class="grid g3" style="margin-top:8px">
+        <div class="mini"><h4>Programmatic</h4><p>소프트웨어로 광고를 자동 거래하는 방식 전체 (가장 넓은 개념)</p></div>
+        <div class="mini"><h4>RTB</h4><p>그중 노출 한 건씩 실시간 경매로 거래하는 방식 (~100ms)</p></div>
+        <div class="mini"><h4>OpenRTB</h4><p>RTB를 구현할 때 쓰는 표준 메시지 규격 (IAB Tech Lab)</p></div>
+      </div>
+      <p class="sub" style="margin:10px 0 0">포함 관계: <b>Programmatic ⊃ RTB ⊃ OpenRTB</b></p>
+    </div>
+  </section>
+
+  <!-- ============ L1: 생태계 ============ -->
+  <section data-level="1">
+    <div class="sec-head"><span class="lvl-tag t1">L1 입문</span><h2>RTB 생태계와 등장인물</h2></div>
+    <p class="sub">왼쪽 = 사는 쪽(buy-side), 오른쪽 = 파는 쪽(sell-side). 돈은 좌→우, 광고 자리는 우→좌로 흐릅니다.</p>
+    <pre class="mermaid">
+graph LR
+    ADV["광고주<br/>Advertiser"] --> DSP["DSP<br/>수요측 플랫폼"]
+    DSP <-->|OpenRTB| EX["Ad Exchange<br/>거래소"]
+    EX <-->|OpenRTB| SSP["SSP<br/>공급측 플랫폼"]
+    SSP --> PUB["매체<br/>Publisher"]
+    PUB --> U(["사용자"])
+    DMP["DMP / 데이터"] -.-> DSP
+    style ADV fill:#1e3a5f,stroke:#60a5fa,color:#e2e8f0
+    style DSP fill:#1e3a5f,stroke:#60a5fa,color:#e2e8f0
+    style EX fill:#3f3a17,stroke:#fbbf24,color:#e2e8f0
+    style SSP fill:#16432f,stroke:#34d399,color:#e2e8f0
+    style PUB fill:#16432f,stroke:#34d399,color:#e2e8f0
+    </pre>
+    <div class="grid g3">
+      <div class="mini"><span class="badge b-buy">BUY</span><h4>DSP</h4><p>광고주 대신 임프레션을 <b>싸게 산다</b>. 입찰 판단 두뇌.</p></div>
+      <div class="mini"><span class="badge b-sell">SELL</span><h4>SSP</h4><p>매체 대신 인벤토리를 <b>비싸게 판다</b>. 수익 최적화.</p></div>
+      <div class="mini"><span class="badge b-neutral">중립</span><h4>Ad Exchange</h4><p>경매 장터를 운영. 실무선 SSP와 통칭되기도.</p></div>
+      <div class="mini"><span class="badge b-buy">BUY</span><h4>Advertiser</h4><p>광고를 내보내고 비용을 내는 주체(브랜드/대행사).</p></div>
+      <div class="mini"><span class="badge b-sell">SELL</span><h4>Publisher</h4><p>광고 자리(인벤토리)를 소유한 앱·웹·CTV.</p></div>
+      <div class="mini"><span class="badge b-neutral">데이터</span><h4>DMP</h4><p>사용자를 세그먼트로 분류·공급. <code>user.data</code>로 운반.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ L1: 입찰 흐름 ============ -->
+  <section data-level="1">
+    <div class="sec-head"><span class="lvl-tag t1">L1 입문</span><h2>한 번의 입찰, 100ms의 여정</h2></div>
+    <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    participant P as 매체
+    participant S as SSP / Exchange
+    participant D as DSP들
+    P->>S: Ad Request (이 자리 팔아줘)
+    S->>D: BidRequest (살래?)
+    Note over D: 가치 판단 + 입찰가 계산
+    D-->>S: BidResponse (얼마에 이 소재로)
+    Note over S: 경매 → 승자 결정
+    S-->>P: 승자의 광고 소재(adm)
+    P-->>P: 렌더링 (화면 노출)
+    S->>D: nurl(낙찰)/lurl(패찰)
+    Note over S,D: 노출 확정 시 burl(과금)
+    </pre>
+    <div class="note"><b>⚠️ 핵심:</b> 낙찰(<code>nurl</code>) ≠ 과금. 실제 과금은 노출이 확정될 때 호출되는 <code>burl</code> 기준입니다. 전체가 보통 <code>tmax</code>(100~300ms) 안에 끝납니다.</div>
+  </section>
+
+  <!-- ============ L2: BidRequest 구조 ============ -->
+  <section data-level="2">
+    <div class="sec-head"><span class="lvl-tag t2">L2 실무</span><h2>BidRequest 객체 트리</h2></div>
+    <p class="sub">객체가 객체를 품는 구조. <b>imp[] 는 1개 이상 필수</b>, 배포 채널은 site/app/dooh <b>중 하나만</b>.</p>
+    <pre class="mermaid">
+graph TD
+    BR[BidRequest] --> IMP["imp[] (필수)"]
+    BR --> CH{"site | app | dooh<br/>(택1)"}
+    BR --> DEV[device]
+    BR --> USER[user]
+    BR --> SRC[source → schain]
+    BR --> REGS[regs]
+    IMP --> M["banner | video<br/>native | audio"]
+    IMP --> PMP["pmp → deals[]"]
+    DEV --> GEO[geo]
+    USER --> DATA["data[] → segment[]"]
+    style IMP fill:#3f1d1d,stroke:#f87171,color:#e2e8f0
+    </pre>
+    <details><summary>BidRequest 최상위 핵심 필드</summary>
+      <div class="body"><table>
+        <tr><th>필드</th><th>설명</th></tr>
+        <tr><td><code>id</code></td><td>경매 ID (= <code>${AUCTION_ID}</code>) · <b>필수</b></td></tr>
+        <tr><td><code>imp[]</code></td><td>판매 임프레션 배열 · <b>필수</b></td></tr>
+        <tr><td><code>site/app/dooh</code></td><td>배포 채널 (택1)</td></tr>
+        <tr><td><code>at</code></td><td>경매 타입 (1=1차가, 2=2차가)</td></tr>
+        <tr><td><code>tmax</code></td><td>응답 제한시간(ms)</td></tr>
+        <tr><td><code>cur</code></td><td>허용 통화 (기본 USD)</td></tr>
+        <tr><td><code>bcat/badv/bapp</code></td><td>차단 카테고리/광고주/앱</td></tr>
+        <tr><td><code>source.schain</code></td><td>공급망 (2.6 1급 필드)</td></tr>
+        <tr><td><code>regs</code></td><td>규제 신호(GDPR/CCPA/GPP)</td></tr>
+      </table></div>
+    </details>
+    <details><summary>imp (임프레션) 핵심 필드</summary>
+      <div class="body"><table>
+        <tr><th>필드</th><th>설명</th></tr>
+        <tr><td><code>id</code></td><td>임프레션 식별자 (= <code>${AUCTION_IMP_ID}</code>)</td></tr>
+        <tr><td><code>bidfloor / bidfloorcur</code></td><td>최저 입찰가(CPM)와 통화</td></tr>
+        <tr><td><code>banner/video/native/audio</code></td><td>광고 포맷(하나 이상)</td></tr>
+        <tr><td><code>pmp</code></td><td>비공개 거래(딜)</td></tr>
+        <tr><td><code>secure</code></td><td>1=HTTPS 소재 필수</td></tr>
+        <tr><td><code>rwdd</code></td><td>1=보상형 광고</td></tr>
+      </table></div>
+    </details>
+  </section>
+
+  <!-- ============ L2: 광고 포맷 (tabs) ============ -->
+  <section data-level="2">
+    <div class="sec-head"><span class="lvl-tag t2">L2 실무</span><h2>광고 포맷 4종</h2></div>
+    <div class="tabs" id="fmt-tabs">
+      <button data-t="ban" class="active">Banner</button>
+      <button data-t="vid">Video / CTV</button>
+      <button data-t="nat">Native</button>
+      <button data-t="aud">Audio</button>
+    </div>
+    <div class="tabpane active" data-p="ban">
+      <div class="card"><p><b>배너</b> — 핵심은 <b>크기 협상</b>. <code>format[]</code> 배열로 허용 크기 목록을 전달.</p>
+      <p class="sub"><code>format</code>(권장) / <code>battr</code>(차단 소재 속성) / <code>pos</code>(화면 위치) / <code>api</code>(MRAID 등)</p>
+      <p class="kbd">⚠️ 구 <code>wmax/hmax/wmin/hmin</code>은 deprecated → <code>format</code> 사용</p></div>
+    </div>
+    <div class="tabpane" data-p="vid">
+      <div class="card"><p><b>비디오/CTV</b> — 필드가 가장 많음. 인스트림·아웃스트림·CTV 포괄.</p>
+      <p class="sub"><code>mimes</code>(필수) / <code>protocols</code>(VAST) / <code>min·maxduration</code> / <code>startdelay</code> / <code>plcmt</code>(2.6 신규, 구 <code>placement</code> 대체)</p>
+      <div class="note"><b>Ad Pod (2.6):</b> CTV 광고 브레이크를 여러 슬롯으로 묶음. <code>podid·podseq·slotinpod·maxseq·poddur·durfloors·poddedupe</code></div></div>
+    </div>
+    <div class="tabpane" data-p="nat">
+      <div class="card"><p><b>네이티브</b> — 콘텐츠처럼 보이는 광고. 매체가 자산을 조립해 렌더링.</p>
+      <div class="note"><b>⚠️ 가장 헷갈리는 점:</b> <code>imp.native.request</code>는 객체가 아니라 <b>JSON을 문자열로 인코딩한 값</b>. 응답 <code>adm</code>도 동일.</div>
+      <p class="sub">요청 자산 예: title(제목), img(이미지), data(설명/평점/CTA)</p></div>
+    </div>
+    <div class="tabpane" data-p="aud">
+      <div class="card"><p><b>오디오</b> — 팟캐스트·스트리밍. Video와 유사 구조 + 오디오 고유 필드.</p>
+      <p class="sub"><code>mimes</code>(필수) / <code>feed</code>(1=음악,2=방송,3=팟캐스트) / <code>stitched</code> / <code>nvol</code> / Audio Ad Pod 지원</p></div>
+    </div>
+  </section>
+
+  <!-- ============ L2: BidResponse & 통지 ============ -->
+  <section data-level="2">
+    <div class="sec-head"><span class="lvl-tag t2">L2 실무</span><h2>BidResponse와 낙찰·과금·패찰 통지</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h4 style="margin-top:0">응답 구조</h4>
+        <pre class="mermaid">
+graph TD
+    R[BidResponse] --> SB["seatbid[] (좌석)"]
+    SB --> B["bid[] (개별 입찰)"]
+    B --> ADM[adm: 소재]
+    B --> N["nurl/burl/lurl"]
+    R --> NBR[nbr: 무입찰 사유]
+        </pre>
+        <p class="sub">무입찰이면 <code>seatbid</code> 비우고 <code>nbr</code>만, 또는 <b>HTTP 204</b>.</p>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0">세 통지의 발화 시점</h4>
+        <table>
+          <tr><th>통지</th><th>언제</th></tr>
+          <tr><td><code>nurl</code></td><td>경매 <b>이겼을 때</b> (낙찰 통보, 노출/과금 보장 ✗)</td></tr>
+          <tr><td><code>burl</code></td><td>노출이 <b>과금 가능</b>으로 확정 시 (실제 청구)</td></tr>
+          <tr><td><code>lurl</code></td><td>입찰이 <b>졌을 때</b> (패찰 사유 <code>${AUCTION_LOSS}</code>)</td></tr>
+        </table>
+      </div>
+    </div>
+    <details><summary>경매 타입 <code>at</code> &amp; 주요 매크로</summary>
+      <div class="body">
+        <table>
+          <tr><th><code>at</code></th><th>의미</th><th>승자가 내는 값</th></tr>
+          <tr><td>1</td><td>First Price</td><td>자기 입찰가 그대로</td></tr>
+          <tr><td>2</td><td>Second Price Plus</td><td>2등가 + 최소증분</td></tr>
+          <tr><td>500+</td><td>거래소 정의</td><td>거래소 규칙</td></tr>
+        </table>
+        <div class="note"><b>⚠️</b> <code>at=3</code>(고정 딜가)은 BidRequest가 아니라 <b><code>Deal.at</code></b> 에만 존재.</div>
+        <p class="sub"><code>${AUCTION_PRICE}</code> 정산가 · <code>${AUCTION_IMP_ID}</code> 임프 · <code>${AUCTION_MBR}</code> 정산가/입찰가 · <code>${AUCTION_LOSS}</code> 패찰사유 · 값 없으면 빈 문자열로 치환</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ L3: 가격 심화 ============ -->
+  <section data-level="3">
+    <div class="sec-head"><span class="lvl-tag t3">L3 심화</span><h2>경매·가격 심화</h2></div>
+    <div class="grid g2">
+      <div class="card"><h4 style="margin-top:0">1차가 vs 2차가</h4>
+        <p class="sub">입찰 $5 / $3 / $2, floor $1 일 때</p>
+        <table>
+          <tr><th>타입</th><th>승자</th><th>정산가</th></tr>
+          <tr><td>2차가 (at=2)</td><td>$5</td><td><b>$3.01</b> (2등+α)</td></tr>
+          <tr><td>1차가 (at=1)</td><td>$5</td><td><b>$5.00</b> (자기값)</td></tr>
+        </table>
+        <p class="sub">헤더비딩 확산 후 시장은 대체로 <b>1차가</b>로 이동 → <b>bid shading</b>(승자의 저주 회피)으로 입찰을 살짝 낮춤.</p>
+      </div>
+      <div class="card"><h4 style="margin-top:0">Floor &amp; Deal</h4>
+        <p class="sub"><b>Floor 종류</b></p>
+        <p style="margin:0">hard(절대) · soft(조건) · dynamic(실시간) · <b>durfloor</b>(길이 구간별, 2.6-202309)</p>
+        <p class="sub" style="margin-top:12px"><b>딜 스펙트럼</b></p>
+        <p style="margin:0">Open Auction → Private Auction → Preferred Deal → Programmatic Guaranteed (보장·우선권↑)</p>
+      </div>
+    </div>
+    <div class="note"><b>가격 암호화:</b> <code>${AUCTION_PRICE}</code>가 브라우저까지 흐르면 <code>${AUCTION_PRICE:B64}</code> 식으로 인코딩(알고리즘은 거래소-입찰자 합의).</div>
+  </section>
+
+  <!-- ============ L3: 프라이버시 ============ -->
+  <section data-level="3">
+    <div class="sec-head"><span class="lvl-tag t3">L3 심화</span><h2>프라이버시 &amp; 규제 신호</h2></div>
+    <p class="sub">새 신호는 <code>regs.ext.*</code>로 등장 → 안정화되면 <code>regs.*</code> 1급 필드로 승격. 전환기엔 둘 다 존재.</p>
+    <div class="grid g2">
+      <div class="mini"><h4>GDPR (EU)</h4><p><code>regs.gdpr</code> (0/1) + <code>user.consent</code> (TCF TC String, 2.6 1급 · 구 <code>ext</code>). ⚠️ 동의 없으면 opt-out으로 간주.</p></div>
+      <div class="mini"><h4>CCPA / US Privacy</h4><p><code>regs.us_privacy</code> (2.6 1급), 4글자 <code>"1YNN"</code> = 버전/고지/판매옵트아웃/LSPA.</p></div>
+      <div class="mini"><h4>GPP (통합)</h4><p><code>regs.gpp</code> + <code>regs.gpp_sid</code> (1급, 2.6-202211). <code>~</code> 구분, 헤더는 <code>D</code>로 시작. usnat(7)·usca(8)…</p></div>
+      <div class="mini"><h4>COPPA (US 아동)</h4><p><code>regs.coppa</code> (1급). 1이면 식별자/행태 타겟팅 금지.</p></div>
+      <div class="mini"><h4>EU DSA</h4><p><code>regs.ext.dsa</code> + <code>bid.ext.dsa</code> (behalf/paid/transparency/adrender).</p></div>
+      <div class="mini"><h4>입찰 전 게이트</h4><p>GPP → GDPR(consent) → us_privacy → COPPA 순으로 평가. 불명확하면 보수적으로.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ L3: 아이덴티티 ============ -->
+  <section data-level="3">
+    <div class="sec-head"><span class="lvl-tag t3">L3 심화</span><h2>아이덴티티와 식별자</h2></div>
+    <div class="grid g2">
+      <div class="card"><h4 style="margin-top:0">식별자 종류</h4>
+        <table>
+          <tr><th>환경</th><th>식별자</th></tr>
+          <tr><td>웹</td><td><code>user.id</code>(거래소) / <code>user.buyeruid</code>(구매자 전용)</td></tr>
+          <tr><td>앱·CTV</td><td><code>device.ifa</code> (+ <code>lmt</code>/<code>dnt</code>)</td></tr>
+          <tr><td>대체 ID</td><td><code>user.eids[]</code> (UID2·ID5·RampID)</td></tr>
+        </table>
+        <p class="sub"><code>buyeruid</code>는 <b>쿠키 싱크</b>의 산물 — 매칭률이 곧 타겟팅 품질.</p>
+      </div>
+      <div class="card"><h4 style="margin-top:0">포스트쿠키 흐름</h4>
+        <p style="margin:0">서드파티 쿠키·IDFA 약화 → ① 대체 ID(<code>eids</code>, 사람기반 <code>atype=3</code>) ② 컨텍스트 타겟팅 ③ Seller-Defined Audiences(<code>data/segment</code>) ④ Privacy Sandbox(Topics·Protected Audience)</p>
+        <div class="note" style="margin-bottom:0"><b>iOS ATT:</b> 미동의 시 IDFA 비게 됨 → 모바일 식별 트래픽 급감.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ L3: 공급망 ============ -->
+  <section data-level="3">
+    <div class="sec-head"><span class="lvl-tag t3">L3 심화</span><h2>공급망 투명성</h2></div>
+    <p class="sub">도메인 스푸핑·무단 재판매를 막기 위해 4개 표준이 맞물립니다.</p>
+    <pre class="mermaid">
+flowchart TD
+    A["schain 노드 (asi+sid)"] --> B["asi의 sellers.json 조회<br/>sid가 누구인지 확인"]
+    B --> C{"매체 ads.txt/app-ads.txt에<br/>DIRECT/RESELLER로 인가됨?"}
+    C -- 예 --> D{"모든 노드 통과 &amp; complete=1?"}
+    C -- 아니오 --> F["🚩 스푸핑/무단판매 의심"]
+    D -- 예 --> T["✅ 경로 신뢰"]
+    D -- 아니오 --> S["⚠️ 할인 또는 차단"]
+    </pre>
+    <div class="grid g2">
+      <div class="mini"><h4>schain (SupplyChain)</h4><p><code>source.schain</code> · <code>complete</code>/<code>nodes</code>/<code>ver</code>. 노드: <code>asi</code>+<code>sid</code>+<code>hp</code>. 2.6서 1급 승격.</p></div>
+      <div class="mini"><h4>ads.txt / app-ads.txt</h4><p>매체가 "누가 팔 권한 있나" 선언 (DIRECT/RESELLER).</p></div>
+      <div class="mini"><h4>sellers.json</h4><p>거래소가 "이 계정ID는 누구 것" 선언 (name/domain/type).</p></div>
+      <div class="mini"><h4>hp (payment)</h4><p>1이면 돈이 실제로 흐르는 노드 → 유령 중개자 탐지.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ L3: 버전 타임라인 ============ -->
+  <section data-level="3">
+    <div class="sec-head"><span class="lvl-tag t3">L3 심화</span><h2>버전 이력 &amp; OpenRTB 3.0</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="tl">
+          <div class="ev"><span class="ver">2.0</span> <span class="yr">2011</span> — 디스플레이·모바일·비디오 통합</div>
+          <div class="ev"><span class="ver">2.2</span> <span class="yr">2014</span> — PMP/딜, <code>coppa</code></div>
+          <div class="ev"><span class="ver">2.3</span> <span class="yr">2015</span> — Native</div>
+          <div class="ev"><span class="ver">2.4</span> <span class="yr">2016</span> — Audio</div>
+          <div class="ev"><span class="ver">2.5</span> <span class="yr">2016/17</span> — 헤더비딩, <code>burl</code>/<code>lurl</code>, <code>schain</code>(ext)</div>
+          <div class="ev"><span class="ver">2.6</span> <span class="yr">2022~</span> — CTV Ad Pod, <code>sua</code> + 월별 릴리스</div>
+          <div class="ev"><span class="ver">3.0</span> <span class="yr">2018</span> — 계층형 재설계, 채택 미미</div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0">3.0의 4계층 + AdCOM</h4>
+        <p style="margin:0">Transport → Format → Transaction(경매) → <b>Domain</b>(기본 AdCOM). 거래 프로토콜과 객체 모델을 분리해 재사용 가능하게 함.</p>
+        <div class="note"><b>왜 2.x가 여전히 주류?</b> ① 하위호환 단절 ② 2.x가 핵심 기능(schain·CTV) back-port ③ 프라이버시 등 다른 우선순위. 3.0의 실제 유산은 주로 <b>AdCOM</b>.</div>
+        <p class="kbd">⚠️ Loss Reason Codes는 AdCOM이 아니라 <b>OpenRTB 3.0</b> 문서에 있음.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 용어집 ============ -->
+  <section data-level="1">
+    <div class="sec-head"><span class="lvl-tag t1">참고</span><h2>용어집 (검색)</h2></div>
+    <input class="search" id="glossary-search" type="text" placeholder="용어 검색… (예: DSP, floor, schain, GPP)" />
+    <table id="glossary">
+      <thead><tr><th>용어</th><th>영문</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td>임프레션</td><td>Impression</td><td>광고 1회 노출 기회. 경매의 거래 단위</td></tr>
+        <tr><td>인벤토리</td><td>Inventory</td><td>매체가 가진 광고 자리의 총칭</td></tr>
+        <tr><td>수요측 플랫폼</td><td>DSP</td><td>광고주 대신 임프레션을 사는 시스템</td></tr>
+        <tr><td>공급측 플랫폼</td><td>SSP</td><td>매체 대신 인벤토리를 파는 시스템</td></tr>
+        <tr><td>광고 거래소</td><td>Ad Exchange</td><td>경매가 열리는 장터</td></tr>
+        <tr><td>CPM</td><td>Cost Per Mille</td><td>1,000회 노출당 비용. price/bidfloor 기준</td></tr>
+        <tr><td>최저가</td><td>Floor / bidfloor</td><td>이 가격 미만 입찰은 무효인 하한선</td></tr>
+        <tr><td>정산가</td><td>Clearing price</td><td>승자가 실제로 내는 최종 가격</td></tr>
+        <tr><td>헤더비딩</td><td>Header Bidding</td><td>여러 SSP에 동시 인벤토리를 내놓아 경쟁시키는 기법</td></tr>
+        <tr><td>비공개 거래</td><td>PMP / Deal</td><td>사전 합의된 구매자 대상 거래</td></tr>
+        <tr><td>낙찰 통지</td><td>nurl</td><td>경매를 이겼음을 알리는 콜백</td></tr>
+        <tr><td>과금 통지</td><td>burl</td><td>노출 확정 시 실제 과금 콜백</td></tr>
+        <tr><td>패찰 통지</td><td>lurl</td><td>졌음 + 패찰 사유 콜백</td></tr>
+        <tr><td>무입찰 사유</td><td>NBR</td><td>입찰하지 않은 이유 코드</td></tr>
+        <tr><td>광고 식별자</td><td>IFA</td><td>모바일 광고용 기기 ID (IDFA/AAID)</td></tr>
+        <tr><td>구매자 사용자 ID</td><td>buyeruid</td><td>거래소가 특정 DSP를 위해 매핑한 사용자 ID</td></tr>
+        <tr><td>확장 식별자</td><td>EID</td><td>UID2 등 제3자 ID를 싣는 user.eids</td></tr>
+        <tr><td>쿠키 싱크</td><td>Cookie sync</td><td>거래소·DSP가 같은 사용자를 서로의 ID로 매칭</td></tr>
+        <tr><td>공급망 객체</td><td>schain</td><td>거쳐온 중개자들을 기록하는 객체</td></tr>
+        <tr><td>인증 판매자</td><td>ads.txt / sellers.json</td><td>누가 팔 권한이 있는지 선언하는 보조 표준</td></tr>
+        <tr><td>동의 문자열</td><td>TC String</td><td>TCF 동의 상태를 인코딩한 문자열</td></tr>
+        <tr><td>통합 프라이버시</td><td>GPP</td><td>여러 관할권 신호를 하나로 통합 (regs.gpp)</td></tr>
+        <tr><td>커넥티드 TV</td><td>CTV</td><td>인터넷 연결 TV. 2.6의 핵심 대상</td></tr>
+        <tr><td>광고 묶음</td><td>Ad Pod</td><td>CTV 광고 브레이크에 묶이는 여러 슬롯</td></tr>
+        <tr><td>확장 필드</td><td>ext</td><td>표준 외 정보를 담는 확장 객체</td></tr>
+        <tr><td>도메인 객체 모델</td><td>AdCOM</td><td>OpenRTB 3.0이 분리한 공용 객체 모델</td></tr>
+        <tr><td>치환 매크로</td><td>Macro</td><td>런타임에 값으로 치환되는 자리표시자</td></tr>
+      </tbody>
+    </table>
+    <p class="kbd" id="glossary-count"></p>
+  </section>
+</main>
+
+<footer>
+  <p><b>OpenRTB 학습 자료</b> · 기준 버전 OpenRTB 2.6 · 모든 필드·코드값은 IAB Tech Lab 원문 스펙과 대조.</p>
+  <p>권위 있는 출처:
+    <a href="https://github.com/InteractiveAdvertisingBureau/openrtb2.x/blob/main/2.6.md" target="_blank" rel="noopener">OpenRTB 2.6 스펙</a> ·
+    <a href="https://github.com/InteractiveAdvertisingBureau/AdCOM" target="_blank" rel="noopener">AdCOM</a> ·
+    <a href="https://iabtechlab.com/ads-txt/" target="_blank" rel="noopener">ads.txt</a> ·
+    <a href="https://github.com/InteractiveAdvertisingBureau/Global-Privacy-Platform" target="_blank" rel="noopener">GPP</a>
+  </p>
+  <p class="kbd">상세 본문은 <code>material/level-1-foundations</code> · <code>level-2-implementation</code> · <code>level-3-advanced</code> 의 마크다운 문서를 참고하세요.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  // Mermaid init (dark theme)
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: true, theme: "dark", themeVariables: { fontSize: "14px" }, securityLevel: "loose" });
+  }
+
+  // Level filter
+  const filterBtns = document.querySelectorAll("#filters button");
+  const sections = document.querySelectorAll("section[data-level]");
+  filterBtns.forEach(btn => btn.addEventListener("click", () => {
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.f;
+    sections.forEach(sec => {
+      sec.classList.toggle("hidden", !(f === "all" || sec.dataset.level === f));
+    });
+  }));
+
+  // Format tabs
+  const fmtTabs = document.querySelectorAll("#fmt-tabs button");
+  const fmtPanes = document.querySelectorAll(".tabpane[data-p]");
+  fmtTabs.forEach(btn => btn.addEventListener("click", () => {
+    fmtTabs.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    fmtPanes.forEach(p => p.classList.toggle("active", p.dataset.p === btn.dataset.t));
+  }));
+
+  // Glossary search
+  const gsearch = document.getElementById("glossary-search");
+  const grows = document.querySelectorAll("#glossary tbody tr");
+  const gcount = document.getElementById("glossary-count");
+  function updateCount() {
+    const visible = [...grows].filter(r => !r.classList.contains("hidden")).length;
+    gcount.textContent = visible + " / " + grows.length + " 용어";
+  }
+  gsearch.addEventListener("input", () => {
+    const q = gsearch.value.trim().toLowerCase();
+    grows.forEach(r => r.classList.toggle("hidden", q && !r.textContent.toLowerCase().includes(q)));
+    updateCount();
+  });
+  updateCount();
+</script>
+</body>
+</html>
